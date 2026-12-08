@@ -1,44 +1,5 @@
 #ifndef STAFF_MANAGEMENT_CPP
 #define STAFF_MANAGEMENT_CPP
-
-// =============================================================================
-//  StaffManagement.cpp - MODULE QUẢN LÝ NHÂN VIÊN CỬA HÀNG (toàn bộ class trong 1 file)
-//
-//                                Staff (abstract)
-//                                      |
-//         +----------------+-----------+------------+------------------+
-//         |                |                        |                  |
-//      Cashier       InventoryClerk            StoreManager      SalesAssistant
-//      (thu ngân)    (nhân viên kho)         (quản lý cửa hàng)  (nhân viên bán hàng)
-//
-//  Lớp hỗ trợ : StaffRoster (danh sách nhân sự), StaffException, StaffDate,
-//               StaffStatus / ShiftType / StoreArea (enum)
-//
-//  -----------------------------------------------------------------------------
-//  4 TÍNH CHẤT HƯỚNG ĐỐI TƯỢNG - tìm nhanh bằng các thẻ trong code:
-//
-//    [ĐÓNG GÓI]    Dữ liệu để private; chỉ truy cập qua getter / setter có kiểm tra hợp lệ.
-//                  Lớp con chỉ dùng được phần protected của Staff (hàm dựng, assignId,
-//                  calculateSeniorityBonus, requireActive), KHÔNG chạm được dữ liệu private.
-//    [KẾ THỪA]     Cashier, InventoryClerk, StoreManager, SalesAssistant : public Staff
-//                  -> dùng lại toàn bộ dữ liệu và hàm chung (mã, họ tên, lương cơ bản, thâm niên...).
-//    [ĐA HÌNH]     Hàm ảo + override (lương, chức vụ, quyền hạn, điểm đánh giá, hiển thị...).
-//                  StaffRoster giữ Staff* / unique_ptr<Staff> và gọi hàm của đúng loại nhân viên.
-//                  Ngoài ra: nạp chồng hàm (processPayment, recordSale, toString, hàm dựng)
-//                  và nạp chồng toán tử (operator<<, operator<).
-//    [TRỪU TƯỢNG]  Staff có 6 hàm thuần ảo (= 0) nên KHÔNG thể tạo đối tượng Staff; chỉ nêu
-//                  "nhân viên phải làm được gì", còn "làm như thế nào" do từng chức vụ quyết định.
-//  -----------------------------------------------------------------------------
-//
-//  CÁCH DÙNG
-//    - File có sẵn hàm main() demo. Biên dịch & chạy thử:   g++ -std=c++11 StaffManagement.cpp -o staff
-//    - Khi ghép vào project chung (đã có main khác), thêm cờ  -DSTAFF_NO_MAIN  hoặc
-//      viết  #define STAFF_NO_MAIN  trước dòng  #include "StaffManagement.cpp".
-//    - File chỉ cần thư viện chuẩn, không phụ thuộc module khác của nhóm.
-//      Muốn nối với module giao dịch:
-//          cashier->processPayment(pt.getTransactionId(), pt.calculateTotal());
-// =============================================================================
-
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -56,12 +17,7 @@
 #include <utility>
 #include <vector>
 
-// #############################################################################
-//  PHẦN 0 / 6 : KIỂU DỮ LIỆU HỖ TRỢ  (StaffException, enum, StaffDate)
-// #############################################################################
 
-// Lỗi nghiệp vụ của module nhân viên: dữ liệu sai, thao tác không hợp lệ...
-// Dùng:  try { ... } catch (const StaffException& e) { std::cout << e.what(); }
 class StaffException : public std::runtime_error {
 public:
     explicit StaffException(const std::string& message) : std::runtime_error(message) {}

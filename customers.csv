@@ -1,0 +1,29 @@
+﻿Loại KH;Mã KH;Họ Tên / Tổ Chức;SĐT;Email;Địa Chỉ;Đang Mượn;Hạn Mức;Giảm Mặc Định;Giảm Hôm Nay;Ngày Sinh;Giới Tính;Ngày Hết Hạn;MSSV;Trường;Phí VIP;Tháng Hợp Đồng;Loại CLB;Số Thành Viên;Tên Sự Kiện;Số Ngày SK
+Regular;KH01;987654321;="kahd@gmail.com";0;CARD-01;0;3;0%;0%;02/02/2005;2006;;;;;;;;;
+Regular;KH07;Nguyen Dinh Khiem;="097119232";khiemnoob@gmail.com;Linh Xuan;0;3;0%;0%;02/05/2006;Nam;;;;;;;;;
+Student;KH02;Tran Thi Binh;="0902222222";binh@hcmus.edu.vn;Thu Duc, TP.HCM;2;3;0%;25%;20/12/2005;Nu;01/01/2026;DH KHTN;31/12/2027;;;;;;
+VIP;KH03;Le Hoang Cuong;="0903333333";cuong@gmail.com;Quan 3, TP.HCM;4;3;0%;0%;10/05/1998;Nam;01/01/2026;;;120000;;;;;
+Cafe Partner;DT01;BoardGame Coffee;="0904444444";contact@boardcafe.vn;Quan 10, TP.HCM;25;80;25%;25%;;;;;;;1;;;;
+Club;DT02;CLB BoardGame KHTN;="0905555555";clb@hcmus.edu.vn;Quan 5, TP.HCM;10;20;15%;15%;;;;;;;;;1;;
+Event Partner;DT03;FPT Teambuilding;="0906666666";event@fpt.vn;Quan 7, TP.HCM;18;40;15%;15%;;;;;;;;;;;1
+Regular;KH08;Nguyen Van A;="0999999999";hahaha@gmail.com;tay ninh;0;3;0%;0%;01/11/2006;Nam;;;;;;;;;
+Student;KH09;Le Thi B;="0987654321";hocsinh@gmail.com;TP HCM;2;5;15%;15%;20/10/2002;Nu;01/09/2027;24130001;DH KHTN;;;;;;
+VIP;KH10;Tran Anh B;="023456789";khachvip@gmail.com;Dong Nai;3;3;0%;0%;12/10/2005;Nam;07/12/2006;;;120000;;;;;
+Cafe Partner;DT05;Koi The;="0868686868";quancafe@gmail.com;TP HCM;0;80;35%;35%;;;;;;;12;;;;
+Club;DT06;CLB ANIME;="0987987987";caulacbo@gmail.com;Binh Duong;0;20;15%;15%;;;;;;;;Cong dong;36;;
+Event Partner;DT07;HOYO EVENT;="012344321";sukien@gmail.com;TP HCM;0;40;25%;25%;;;;;;;;;;HOYO LAB;3
+VIP;KH04;Nguyen Dinh Khiem;="098769876";khachvip@gmail.com;tay ninh;0;10;25%;25%;02/05/2006;Nam;07/12/2027;;;120000;;;;;
+VIP;KH11;Nguyễn Văn K;="0987653421";heh@gmail.com;Tay Ninh;0;3;0%;0%;05/05/2003;Nam;08/12/2006;;;120000;;;;;
+
+THỐNG KÊ TỔNG HỢP;SỐ KHÁCH;SỐ MÓN ĐANG MƯỢN
+Ngày cập nhật;06/12/2026;
+Tổng cộng;15;64
+Khách cá nhân;9;11
+Khách đối tác;6;53
+Regular;3;0
+Student;2;4
+VIP;4;7
+Cafe Partner;2;25
+Club;2;10
+Event Partner;2;18
+Tổng hạn mức cho phép;;316

@@ -60,24 +60,19 @@ public:
         return dStr + "/" + mStr + "/" + to_string(year);
     }
 
-    // fromString: Đọc chuỗi "dd/mm/yyyy" từ file CSV và tạo lại đối tượng Date
+    // fromString: Đọc chuỗi "dd/mm/yyyy" từ file CSV an toàn, tránh crash nếu chuỗi lỗi
     static Date fromString(const string& s) {
         int p1 = (int)s.find('/'), p2 = (int)s.find('/', p1 + 1);
         if (p1 == (int)string::npos || p2 == (int)string::npos) return Date();
-        return Date(stoi(s.substr(0, p1)), stoi(s.substr(p1 + 1, p2 - p1 - 1)), stoi(s.substr(p2 + 1)));
+        try {
+            return Date(stoi(s.substr(0, p1)), stoi(s.substr(p1 + 1, p2 - p1 - 1)), stoi(s.substr(p2 + 1)));
+        } catch (...) {
+            return Date();
+        }
     }
 
     // display: In ngày tháng ra màn hình
     void display() const { cout << toString(); }
-};
-
-// INTERFACE: IRenewable - Dành cho khách hàng có thẻ/gói ưu đãi cần gia hạn (HSSV, VIP)
-class IRenewable {
-public:
-    virtual ~IRenewable() {}
-    virtual bool isExpired(const Date& today) const = 0; // Kiểm tra đã hết hạn chưa
-    virtual bool renewExpiry(const Date& newExpiry) = 0; // Gia hạn ngày hết hạn mới
-    virtual Date getExpiryDate() const = 0;              // Lấy ngày hết hạn hiện tại
 };
 
 // LỚP GỐC TRỪU TƯỢNG: Customer - Chứa thông tin và hành vi chung của mọi KH
@@ -189,8 +184,8 @@ public:
     }
 
     // Các hàm getter của khách cá nhân
-    string getCustomerGroup() const { return "Ca nhan"; }
-    string getName() const { return fullName; }
+    string getCustomerGroup() const override { return "Ca nhan"; }
+    string getName() const override { return fullName; }
     string getGender() const { return gender; }
     Date getDateOfBirth() const { return dob; }
 
@@ -198,13 +193,13 @@ public:
     virtual double getBirthdayDiscount(const Date&) const { return 0.25; }
 
     // getFinalDiscount: Nếu trùng tháng sinh nhật thì lấy mức giảm sinh nhật, ngược lại lấy mặc định
-    double getFinalDiscount(const Date& today) const {
+    double getFinalDiscount(const Date& today) const override {
         if (dob.getMonth() == today.getMonth()) return getBirthdayDiscount(today);
         return calculateDiscount(today);
     }
 
     // display: In thông tin khách cá nhân
-    void display() const {
+    void display() const override {
         Customer::display();
         cout << "Họ tên: " << fullName << " | Giới tính: " << gender << " | Ngày sinh: ";
         dob.display();
@@ -221,18 +216,18 @@ public:
                     const string& addr, int borrowed = 0)
         : IndividualCustomer(id, p, mail, name, d, gen, addr, borrowed) {}
 
-    string getCustomerType() const { return "Regular"; }         // Tên loại KH
-    int getRentalLimit(const Date&) const { return 3; }          // Hạn mức tối đa 3 món
-    double calculateDiscount(const Date&) const { return 0.0; }  // Giảm mặc định 0%
+    string getCustomerType() const override { return "Regular"; }         // Tên loại KH
+    int getRentalLimit(const Date&) const override { return 3; }          // Hạn mức tối đa 3 món
+    double calculateDiscount(const Date&) const override { return 0.0; }  // Giảm mặc định 0%
 
     // getExtraCols: Điền ngày sinh (cột 0) và giới tính (cột 1)
-    void getExtraCols(string cols[11]) const {
+    void getExtraCols(string cols[11]) const override {
         cols[0] = getDateOfBirth().toString();
         cols[1] = getGender();
     }
 
     // display: In thông tin khách thường
-    void display() const {
+    void display() const override {
         IndividualCustomer::display();
         cout << "Phân khúc: Khách thường | Hạn mức: 3 món | Giảm mặc định: 0%\n";
     }
@@ -240,7 +235,7 @@ public:
 
 // 1.2 Khách HSSV (StudentCustomer):
 //     Thẻ còn hạn: 5 món, giảm 15% (SN 30%) | Thẻ hết hạn: 3 món, giảm 0% (SN 25%)
-class StudentCustomer : public IndividualCustomer, public IRenewable {
+class StudentCustomer : public IndividualCustomer {
 private:
     string studentID, schoolName; // MSSV và tên trường
     Date cardExpiry;              // Ngày hết hạn thẻ HSSV
@@ -263,43 +258,39 @@ public:
     Date getCardExpiry() const { return cardExpiry; }
     void setCardExpiry(const Date& e) { cardExpiry = e; } // Gia hạn thẻ HSSV
 
-    // getExpiryDate: Lấy ngày hết hạn thẻ HSSV (từ IRenewable)
-    Date getExpiryDate() const { return cardExpiry; }
-
     // isExpired: Kiểm tra thẻ HSSV đã hết hạn so với ngày today chưa
-    bool isExpired(const Date& today) const {
-        if (cardExpiry.isOnOrAfter(today)) return false;
-        else return true;
+    bool isExpired(const Date& today) const override {
+        return !cardExpiry.isOnOrAfter(today);
     }
 
     // renewExpiry: Gia hạn ngày hết hạn thẻ HSSV mới
-    bool renewExpiry(const Date& newExpiry) {
+    bool renewExpiry(const Date& newExpiry) override {
         cardExpiry = newExpiry;
         return true;
     }
 
-    string getCustomerType() const { return "Student"; }
+    string getCustomerType() const override { return "Student"; }
 
     // getRentalLimit: Thẻ còn hạn mượn 5 món, hết hạn về 3 món
-    int getRentalLimit(const Date& today) const {
+    int getRentalLimit(const Date& today) const override {
         if (cardExpiry.isOnOrAfter(today)) return 5;
         else return 3;
     }
 
     // calculateDiscount: Thẻ còn hạn giảm 15%, hết hạn 0%
-    double calculateDiscount(const Date& today) const {
+    double calculateDiscount(const Date& today) const override {
         if (cardExpiry.isOnOrAfter(today)) return 0.15;
         else return 0.0;
     }
 
     // getBirthdayDiscount: Tháng sinh nhật giảm 30% (còn hạn) hoặc 25% (hết hạn)
-    double getBirthdayDiscount(const Date& today) const {
+    double getBirthdayDiscount(const Date& today) const override {
         if (cardExpiry.isOnOrAfter(today)) return 0.30;
         else return 0.25;
     }
 
     // getExtraCols: Điền NgàySinh(0), GiớiTính(1), HạnThẻ(2), MSSV(3), Trường(4)
-    void getExtraCols(string cols[11]) const {
+    void getExtraCols(string cols[11]) const override {
         cols[0] = getDateOfBirth().toString();
         cols[1] = getGender();
         cols[2] = cardExpiry.toString();
@@ -308,7 +299,7 @@ public:
     }
 
     // display: In thông tin khách HSSV
-    void display() const {
+    void display() const override {
         IndividualCustomer::display();
         cout << "Phân khúc: HSSV | MSSV: " << studentID << " | Trường: " << schoolName << " | Hạn thẻ: ";
         cardExpiry.display();
@@ -318,7 +309,7 @@ public:
 
 // 1.3 Khách VIP (VIPCustomer):
 //     VIP còn hạn: 10 món, giảm 25% (SN 35%) | VIP hết hạn: 3 món, giảm 0% (SN 25%)
-class VIPCustomer : public IndividualCustomer, public IRenewable {
+class VIPCustomer : public IndividualCustomer {
 private:
     Date vipExpiry;   // Ngày hết hạn gói VIP
     double annualFee; // Phí duy trì VIP hằng năm
@@ -339,43 +330,39 @@ public:
     double getAnnualFee() const { return annualFee; }
     void setVipExpiry(const Date& e) { vipExpiry = e; } // Gia hạn gói VIP
 
-    // getExpiryDate: Lấy ngày hết hạn gói VIP (từ IRenewable)
-    Date getExpiryDate() const { return vipExpiry; }
-
     // isExpired: Kiểm tra gói VIP đã hết hạn so với ngày today chưa
-    bool isExpired(const Date& today) const {
-        if (vipExpiry.isOnOrAfter(today)) return false;
-        else return true;
+    bool isExpired(const Date& today) const override {
+        return !vipExpiry.isOnOrAfter(today);
     }
 
     // renewExpiry: Gia hạn ngày hết hạn gói VIP mới
-    bool renewExpiry(const Date& newExpiry) {
+    bool renewExpiry(const Date& newExpiry) override {
         vipExpiry = newExpiry;
         return true;
     }
 
-    string getCustomerType() const { return "VIP"; }
+    string getCustomerType() const override { return "VIP"; }
 
     // getRentalLimit: VIP còn hạn mượn 10 món, hết hạn về 3 món
-    int getRentalLimit(const Date& today) const {
+    int getRentalLimit(const Date& today) const override {
         if (vipExpiry.isOnOrAfter(today)) return 10;
         else return 3;
     }
 
     // calculateDiscount: VIP còn hạn giảm 25%, hết hạn 0%
-    double calculateDiscount(const Date& today) const {
+    double calculateDiscount(const Date& today) const override {
         if (vipExpiry.isOnOrAfter(today)) return 0.25;
         else return 0.0;
     }
 
     // getBirthdayDiscount: Tháng sinh nhật giảm 35% (còn hạn) hoặc 25% (hết hạn)
-    double getBirthdayDiscount(const Date& today) const {
+    double getBirthdayDiscount(const Date& today) const override {
         if (vipExpiry.isOnOrAfter(today)) return 0.35;
         else return 0.25;
     }
 
     // getExtraCols: Điền NgàySinh(0), GiớiTính(1), HạnVIP(2), PhíVIP(5)
-    void getExtraCols(string cols[11]) const {
+    void getExtraCols(string cols[11]) const override {
         cols[0] = getDateOfBirth().toString();
         cols[1] = getGender();
         cols[2] = vipExpiry.toString();
@@ -383,7 +370,7 @@ public:
     }
 
     // display: In thông tin khách VIP
-    void display() const {
+    void display() const override {
         IndividualCustomer::display();
         cout << "Phân khúc: VIP | Phí: " << (long long)annualFee << " VNĐ | Hạn VIP: ";
         vipExpiry.display();
@@ -404,11 +391,11 @@ public:
         orgName = org;
     }
 
-    string getCustomerGroup() const { return "Doi tac"; }
-    string getName() const { return orgName; }
+    string getCustomerGroup() const override { return "Doi tac"; }
+    string getName() const override { return orgName; }
 
     // display: In thông tin chung của tổ chức
-    void display() const {
+    void display() const override {
         Customer::display();
         cout << "Tổ chức: " << orgName << "\n";
     }
@@ -429,22 +416,22 @@ public:
         else contractMonths = 1;
     }
 
-    string getCustomerType() const { return "Cafe Partner"; }
-    int getRentalLimit(const Date&) const { return 80; }
+    string getCustomerType() const override { return "Cafe Partner"; }
+    int getRentalLimit(const Date&) const override { return 80; }
 
     // calculateDiscount: Hợp đồng từ 6 tháng giảm 35%, dưới 6 tháng giảm 25%
-    double calculateDiscount(const Date&) const {
+    double calculateDiscount(const Date&) const override {
         if (contractMonths >= 6) return 0.35;
         else return 0.25;
     }
 
     // getExtraCols: Điền số tháng hợp đồng vào cột 6
-    void getExtraCols(string cols[11]) const {
+    void getExtraCols(string cols[11]) const override {
         cols[6] = to_string(contractMonths);
     }
 
     // display: In thông tin đối tác quán cafe
-    void display() const {
+    void display() const override {
         PartnerCustomer::display();
         cout << "Phân khúc: Quán Cafe | Hợp đồng: " << contractMonths << " tháng\n";
     }
@@ -468,23 +455,23 @@ public:
         else memberCount = 1;
     }
 
-    string getCustomerType() const { return "Club"; }
-    int getRentalLimit(const Date&) const { return 20; }
+    string getCustomerType() const override { return "Club"; }
+    int getRentalLimit(const Date&) const override { return 20; }
 
     // calculateDiscount: Trên 40 thành viên giảm 20%, ngược lại giảm 15%
-    double calculateDiscount(const Date&) const {
+    double calculateDiscount(const Date&) const override {
         if (memberCount > 40) return 0.20;
         else return 0.15;
     }
 
     // getExtraCols: Điền LoạiCLB(7) và SốThànhViên(8)
-    void getExtraCols(string cols[11]) const {
+    void getExtraCols(string cols[11]) const override {
         cols[7] = clubType;
         cols[8] = to_string(memberCount);
     }
 
     // display: In thông tin câu lạc bộ
-    void display() const {
+    void display() const override {
         PartnerCustomer::display();
         cout << "Phân khúc: Câu lạc bộ | Loại: " << clubType << " | Thành viên: " << memberCount << "\n";
     }
@@ -508,23 +495,23 @@ public:
         else eventDays = 1;
     }
 
-    string getCustomerType() const { return "Event Partner"; }
-    int getRentalLimit(const Date&) const { return 40; }
+    string getCustomerType() const override { return "Event Partner"; }
+    int getRentalLimit(const Date&) const override { return 40; }
 
     // calculateDiscount: Sự kiện từ 3 ngày giảm 25%, dưới 3 ngày giảm 15%
-    double calculateDiscount(const Date&) const {
+    double calculateDiscount(const Date&) const override {
         if (eventDays >= 3) return 0.25;
         else return 0.15;
     }
 
     // getExtraCols: Điền TênSựKiện(9) và SốNgàySK(10)
-    void getExtraCols(string cols[11]) const {
+    void getExtraCols(string cols[11]) const override {
         cols[9] = eventName;
         cols[10] = to_string(eventDays);
     }
 
     // display: In thông tin đối tác sự kiện
-    void display() const {
+    void display() const override {
         PartnerCustomer::display();
         cout << "Phân khúc: Sự kiện | Tên SK: " << eventName << " | Thời lượng: " << eventDays << " ngày\n";
     }
